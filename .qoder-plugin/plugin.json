@@ -1,0 +1,14 @@
+{
+  "name": "krea",
+  "displayName": "Krea AI",
+  "version": "0.7.7",
+  "description": "Generate and edit images and videos, design marketing creative, and animate products with Krea AI.",
+  "descriptionZh": "使用 Krea AI 生成和编辑图片与视频，设计营销素材，制作产品动画。",
+  "author": {
+    "name": "Krea AI"
+  },
+  "homepage": "https://krea.ai",
+  "keywords": ["krea", "image-generation", "video-generation", "marketing", "motion", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

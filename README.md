@@ -15,7 +15,7 @@ Three packaged Agent Skills for working with [Krea.ai](https://krea.ai). Install
 
 Experimental app-integration material lives under `wip/` and is not installed or packaged by default.
 
-The generation skills work with Cursor, Codex, Windsurf, OpenCode, Gemini, OpenClaw, and other agents that pick up `~/.<agent>/skills/<name>/SKILL.md`. The Claude plugin is a separate, restricted connector for balance, files, uploads, and Claude Motion imports; it does not load these generation skills.
+The generation skills work with Cursor, Codex, Qoder, Windsurf, OpenCode, Gemini, OpenClaw, and other agents that pick up `~/.<agent>/skills/<name>/SKILL.md`. The Claude plugin is a separate, restricted connector for balance, files, uploads, and Claude Motion imports; it does not load these generation skills.
 
 ## Install the skills
 
@@ -27,7 +27,7 @@ Installs the generation skills for agents using Krea's unrestricted MCP. For Cla
 
 ## Prerequisites
 
-The packaged Codex and Cursor plugins use a connected Krea MCP server.
+The packaged Codex, Cursor, and Qoder plugins use a connected Krea MCP server.
 
 Check your agent's MCP tool list for Krea tools. If the tools are missing or auth has expired, connect or authenticate the Krea MCP server before using generation skills. Cursor plugin installs discover the remote server from the root `mcp.json` and start Cursor's OAuth flow; no API key or client secret is stored in this repository. For Codex plugin installs, the practical reauth path is to uninstall and reinstall the Krea plugin so the install auth flow runs again.
 
@@ -37,7 +37,14 @@ This repository has provider-specific packages:
 
 - Cursor reads `.cursor-plugin/plugin.json`, whose explicit `skills` paths point at the existing top-level skill directories, and discovers the Krea server from `mcp.json`.
 - Codex is packaged from `.codex-plugin/plugin.json` and `.codex-plugin/.mcp.json` with `npm run build:codex-plugin`.
-- Claude reads `.claude-plugin/plugin.json` and root `.mcp.json`, which points at `https://api.krea.ai/claude-mcp` with the same OAuth resource. Neither the plugin nor its marketplace entry loads generation skills. Codex and Cursor keep `https://api.krea.ai/mcp` in their own configurations.
+- Qoder packages the same three skills as Cursor with `.qoder-plugin/plugin.json` and `.qoder-plugin/.mcp.json`.
+- Claude reads `.claude-plugin/plugin.json` and root `.mcp.json`, which points at `https://api.krea.ai/claude-mcp` with the same OAuth resource. Neither the plugin nor its marketplace entry loads generation skills. Codex, Cursor, and Qoder keep `https://api.krea.ai/mcp` in their own configurations.
+
+### Qoder
+
+Run `npm run build:qoder-plugin`. In Qoder, open **Extensions → Plugins → Add Plugin** and import `.qoder-plugin/dist/krea-qoder-plugin.zip`. Connect Krea through OAuth and follow the [self-test report](.qoder-plugin/SELF-TEST.md).
+
+Publish **only that tested ZIP** at [open.qoder.com](https://open.qoder.com), never the repository root: its `.mcp.json` is for Claude. Use `.codex-plugin/assets/logo.png` for the listing icon. Increment the synchronized version before each subsequent submission and retest the rebuilt ZIP.
 
 ### Claude connector
 

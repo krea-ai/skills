@@ -25,13 +25,16 @@ jobs:
 
       - name: Validate plugin manifest JSON
         run: |
-          for f in .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .mcp.json mcp.json; do
+          for f in .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .qoder-plugin/*.json .qoder-plugin/.mcp.json .mcp.json mcp.json; do
             jq -e . "$f" >/dev/null || { echo "::error::Invalid JSON: $f"; exit 1; }
             echo "OK $f"
           done
 
       - name: Validate Cursor plugin
         run: npm run validate:cursor-plugin
+
+      - name: Build and validate Qoder plugin
+        run: npm run build:qoder-plugin
 
       - name: Validate Claude connector scope and client isolation
         run: npm run validate:claude-plugin
@@ -73,6 +76,7 @@ jobs:
           check ".claude-plugin/marketplace.json" "$VERSION" "$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)"
           check ".codex-plugin/plugin.json"       "$VERSION" "$(jq -r .version .codex-plugin/plugin.json)"
           check ".cursor-plugin/plugin.json"      "$VERSION" "$(jq -r .version .cursor-plugin/plugin.json)"
+          check ".qoder-plugin/plugin.json"       "$VERSION" "$(jq -r .version .qoder-plugin/plugin.json)"
           exit $fail
 
       - name: Smoke-test update-check script

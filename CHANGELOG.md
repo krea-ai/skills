@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a Qoder plugin ZIP with the three Cursor generation skills, Krea's unrestricted OAuth MCP endpoint, automated packaging checks, and a self-test report template.
+
 ## 0.7.7
 
 - Switched the Claude plugin to the restricted `/claude-mcp` connector for balance, file management, uploads, and Claude Motion MP4 imports. Removed generation skill loading and generation-focused metadata from its plugin and marketplace manifests.
