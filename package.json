@@ -26,6 +26,7 @@
   },
   "scripts": {
     "build:codex-plugin": "python3 .codex-plugin/build.py",
+    "build:qoder-plugin": "python3 .qoder-plugin/build.py",
     "validate:cursor-plugin": "node scripts/validate-cursor-plugin.mjs",
     "validate:claude-plugin": "node scripts/validate-claude-plugin.mjs"
   },
@@ -38,6 +39,8 @@
     ".claude-plugin/",
     ".codex-plugin/",
     ".cursor-plugin/",
+    ".qoder-plugin/",
+    "!**/*-plugin/dist/**",
     ".mcp.json",
     "mcp.json",
     "VERSION",

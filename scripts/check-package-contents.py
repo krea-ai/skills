@@ -31,6 +31,11 @@ REQUIRED_FILES = {
     ".codex-plugin/.mcp.json",
     ".codex-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
+    ".qoder-plugin/plugin.json",
+    ".qoder-plugin/.mcp.json",
+    ".qoder-plugin/README.md",
+    ".qoder-plugin/build.py",
+    "scripts/plugin_package.py",
     ".mcp.json",
     "mcp.json",
 }

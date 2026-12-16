@@ -7,11 +7,14 @@ import argparse
 import json
 import re
 import shutil
-import stat
+import sys
 import tempfile
-import zipfile
 from pathlib import Path
 from typing import Any
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from plugin_package import SKIP_DIRS, SKIP_SUFFIXES, ignore_skill_entries, write_zip
 
 
 PLUGIN_NAME = "krea"
@@ -22,29 +25,7 @@ MCP_SOURCE = Path(".codex-plugin/.mcp.json")
 ASSETS_SOURCE = Path(".codex-plugin/assets")
 SKILLS_DEST = Path("skills")
 
-SKIP_DIRS = {
-    ".git",
-    ".github",
-    ".claude-plugin",
-    ".codex-plugin",
-    ".cursor-plugin",
-    ".cursor",
-    "codex-plugin",
-    "node_modules",
-    "__pycache__",
-    "runs",
-    "research",
-    "clawhub",
-}
-SKIP_SUFFIXES = {
-    ".pyc",
-    ".pdf",
-    ".mp4",
-    ".mov",
-    ".wav",
-    ".aiff",
-    ".psd",
-}
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -244,27 +225,6 @@ def read_skill_name(skill_md: Path) -> str | None:
     return None
 
 
-def ignore_skill_entries(directory: str, entries: list[str]) -> set[str]:
-    ignored: set[str] = set()
-    for entry in entries:
-        path = Path(directory) / entry
-        if entry in SKIP_DIRS or entry.startswith(".env"):
-            ignored.add(entry)
-        elif path.is_file() and should_skip_file(path, Path(directory)):
-            ignored.add(entry)
-    return ignored
-
-
-def should_skip_file(path: Path, root: Path) -> bool:
-    try:
-        relative = path.relative_to(root)
-    except ValueError:
-        relative = path
-    if path.suffix.lower() in SKIP_SUFFIXES:
-        return True
-    return any(part in SKIP_DIRS for part in relative.parts)
-
-
 def should_skip_asset_file(path: Path, source_root: Path) -> bool:
     relative = path.relative_to(source_root)
     if path.name.startswith(".") or path.suffix.lower() in SKIP_SUFFIXES:
@@ -318,20 +278,6 @@ def assert_packaged_file(staging_root: Path, raw_path: Any, label: str) -> None:
     path = (staging_root / raw_path).resolve()
     if not path.is_relative_to(staging_root.resolve()) or not path.is_file():
         raise ValueError(f"{label} points to a missing file: {raw_path}")
-
-
-def write_zip(staging_root: Path, output_path: Path) -> None:
-    with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(staging_root.rglob("*")):
-            if not path.is_file():
-                continue
-            relative = path.relative_to(staging_root).as_posix()
-            info = zipfile.ZipInfo(relative)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            mode = path.stat().st_mode
-            permissions = stat.S_IMODE(mode)
-            info.external_attr = permissions << 16
-            archive.writestr(info, path.read_bytes())
 
 
 if __name__ == "__main__":
