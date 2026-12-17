@@ -36,7 +36,7 @@ Check your agent's MCP tool list for Krea tools. If the tools are missing or aut
 This repository has provider-specific packages:
 
 - Cursor reads `.cursor-plugin/plugin.json`, whose explicit `skills` paths point at the existing top-level skill directories, and discovers the Krea server from `mcp.json`.
-- Codex is packaged from `.codex-plugin/plugin.json` and `.codex-plugin/.mcp.json` with `npm run build:codex-plugin`.
+- Codex and the ChatGPT plugin directory are packaged from `.codex-plugin/plugin.json` and `.codex-plugin/.mcp.json` with `npm run build:codex-plugin`. That manifest holds the directory listing (display name, subtitle, description, keywords, starter prompts) and points `extensions.com.openai.onboardingSkill` at `krea-get-started`, which takes a new install to its first generation. The build fails when listing text exceeds OpenAI's submission limits. Listing changes reach the directory only after the rebuilt ZIP is uploaded and approved in the OpenAI Plugins dashboard.
 - Qoder packages the same three skills as Cursor with `.qoder-plugin/plugin.json` and `.qoder-plugin/.mcp.json`.
 - Claude reads `.claude-plugin/plugin.json` and root `.mcp.json`, which points at `https://api.krea.ai/claude-mcp` with the same OAuth resource. Neither the plugin nor its marketplace entry loads generation skills. Codex, Cursor, and Qoder keep `https://api.krea.ai/mcp` in their own configurations.
 

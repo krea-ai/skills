@@ -24,6 +24,12 @@ OVERRIDES_PATH = Path(".codex-plugin/plugin-overrides.json")
 MCP_SOURCE = Path(".codex-plugin/.mcp.json")
 ASSETS_SOURCE = Path(".codex-plugin/assets")
 SKILLS_DEST = Path("skills")
+# OpenAI plugin submission limits:
+# https://developers.openai.com/plugins/deploy/submission#listing-metadata
+LISTING_TEXT_LIMITS = {"displayName": 30, "shortDescription": 30, "longDescription": 4000}
+MAX_KEYWORDS = 25
+MAX_DEFAULT_PROMPTS = 3
+MAX_DEFAULT_PROMPT_LENGTH = 128
 
 
 def parse_args() -> argparse.Namespace:
@@ -142,12 +148,6 @@ def normalize_manifest(manifest: dict[str, Any]) -> None:
     interface = manifest.setdefault("interface", {})
     if not isinstance(interface, dict):
         raise ValueError("plugin.json interface must be an object")
-
-    prompts = interface.get("defaultPrompt")
-    if isinstance(prompts, list):
-        interface["defaultPrompt"] = [str(prompt)[:128] for prompt in prompts[:3]]
-    elif isinstance(prompts, str):
-        interface["defaultPrompt"] = prompts[:128]
 
     manifest["keywords"] = sorted({str(keyword) for keyword in manifest.get("keywords", [])})
 
@@ -270,6 +270,44 @@ def validate_plugin_root(staging_root: Path) -> None:
         assert_packaged_file(staging_root, interface.get(field), f"interface.{field}")
     for index, screenshot in enumerate(interface.get("screenshots", [])):
         assert_packaged_file(staging_root, screenshot, f"interface.screenshots[{index}]")
+    validate_listing(manifest, interface)
+
+    onboarding_skill = manifest.get("extensions", {}).get("com.openai", {}).get("onboardingSkill")
+    if onboarding_skill is not None:
+        if not str(onboarding_skill).startswith("./skills/"):
+            raise ValueError("extensions.com.openai.onboardingSkill must point inside ./skills/")
+        assert_packaged_file(staging_root, onboarding_skill, "extensions.com.openai.onboardingSkill")
+
+
+def validate_listing(manifest: dict[str, Any], interface: dict[str, Any]) -> None:
+    errors: list[str] = []
+    for field, limit in LISTING_TEXT_LIMITS.items():
+        value = interface.get(field)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"interface.{field} is required")
+        elif len(value) > limit:
+            errors.append(f"interface.{field} is {len(value)} characters; the limit is {limit}")
+
+    keywords = manifest.get("keywords", [])
+    if len(keywords) > MAX_KEYWORDS:
+        errors.append(f"keywords has {len(keywords)} entries; the limit is {MAX_KEYWORDS}")
+
+    prompts = interface.get("defaultPrompt", [])
+    prompts = [prompts] if isinstance(prompts, str) else prompts
+    if len(prompts) > MAX_DEFAULT_PROMPTS:
+        errors.append(f"interface.defaultPrompt has {len(prompts)} prompts; the limit is {MAX_DEFAULT_PROMPTS}")
+    if len(set(prompts)) != len(prompts):
+        errors.append("interface.defaultPrompt entries must be unique")
+    for index, prompt in enumerate(prompts):
+        if len(prompt) > MAX_DEFAULT_PROMPT_LENGTH:
+            errors.append(
+                f"interface.defaultPrompt[{index}] is {len(prompt)} characters; the limit is {MAX_DEFAULT_PROMPT_LENGTH}"
+            )
+        if "@" in prompt:
+            errors.append(f"interface.defaultPrompt[{index}] must not contain @mentions")
+
+    if errors:
+        raise ValueError("Listing metadata exceeds OpenAI submission limits:\n  " + "\n  ".join(errors))
 
 
 def assert_packaged_file(staging_root: Path, raw_path: Any, label: str) -> None:
