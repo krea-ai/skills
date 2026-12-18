@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.7.8
 
+- Removed `interface.screenshots` from the Codex plugin overrides; the OpenAI dashboard upload rejects it. `.codex-plugin/build.py` now fails on manifest, `interface`, or `extensions["com.openai"]` fields outside OpenAI's documented set, on an unknown listing category, and on a package `description` over 1,024 characters. Added `privacyPolicyURL` and `termsOfServiceURL` to the listing.
 - Rewrote the Codex/ChatGPT plugin listing for directory search: display name `Krea AI Image & Video`, a 30-character subtitle, a longer description that leads with product and ad creative and notes that a Krea account is required, 25 keywords, and three starter prompts (one needs no upload). Dropped claims for features with high failure rates, such as video character swap and 3D export.
 - Added the `krea-get-started` onboarding skill and set it as `extensions.com.openai.onboardingSkill`. It confirms the Krea connection, asks one question, makes a single image, and offers one next step.
 - `.codex-plugin/build.py` now fails when listing fields exceed OpenAI's submission limits or the onboarding skill is not packaged, instead of truncating starter prompts. CI builds the Codex package.
+- Bumped all synchronized versions, plus `faceless-video`'s frontmatter, to `0.7.8`.
 - Added a Qoder plugin ZIP with the three Cursor generation skills, Krea's unrestricted OAuth MCP endpoint, automated packaging checks, and a self-test report template.
 
 ## 0.7.7

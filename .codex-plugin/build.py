@@ -28,6 +28,61 @@ SKILLS_DEST = Path("skills")
 # https://developers.openai.com/plugins/deploy/submission#listing-metadata
 LISTING_TEXT_LIMITS = {"displayName": 30, "shortDescription": 30, "longDescription": 4000}
 MAX_KEYWORDS = 25
+MAX_DESCRIPTION_LENGTH = 1024
+# Fields documented for the Codex-format manifest; the upload rejects others,
+# such as `interface.screenshots`.
+# https://developers.openai.com/plugins/deploy/submission#manifest-fields
+ALLOWED_MANIFEST_FIELDS = {
+    "id",
+    "name",
+    "version",
+    "description",
+    "author",
+    "homepage",
+    "repository",
+    "license",
+    "keywords",
+    "skills",
+    "mcpServers",
+    "apps",
+    "interface",
+    "extensions",
+}
+ALLOWED_INTERFACE_FIELDS = {
+    "displayName",
+    "shortDescription",
+    "longDescription",
+    "developerName",
+    "category",
+    "capabilities",
+    "websiteURL",
+    "supportURL",
+    "privacyPolicyURL",
+    "termsOfServiceURL",
+    "defaultPrompt",
+    "brandColor",
+    "brandColorDark",
+    "composerIcon",
+    "composerIconDark",
+    "logo",
+    "logoDark",
+}
+ALLOWED_OPENAI_EXTENSION_FIELDS = {"onboardingSkill", "review", "publication"}
+LISTING_CATEGORIES = {
+    "Productivity",
+    "Creativity",
+    "Developer Tools",
+    "Business & Operations",
+    "Data & Analytics",
+    "Communication",
+    "Education & Research",
+    "Security",
+    "Finance",
+    "Healthcare",
+    "Travel",
+    "Entertainment",
+    "Other",
+}
 MAX_DEFAULT_PROMPTS = 3
 MAX_DEFAULT_PROMPT_LENGTH = 128
 
@@ -268,8 +323,9 @@ def validate_plugin_root(staging_root: Path) -> None:
         raise ValueError("Packaged manifest interface must be an object")
     for field in ("composerIcon", "logo"):
         assert_packaged_file(staging_root, interface.get(field), f"interface.{field}")
-    for index, screenshot in enumerate(interface.get("screenshots", [])):
-        assert_packaged_file(staging_root, screenshot, f"interface.screenshots[{index}]")
+    for field in ("composerIconDark", "logoDark"):
+        if field in interface:
+            assert_packaged_file(staging_root, interface[field], f"interface.{field}")
     validate_listing(manifest, interface)
 
     onboarding_skill = manifest.get("extensions", {}).get("com.openai", {}).get("onboardingSkill")
@@ -281,6 +337,21 @@ def validate_plugin_root(staging_root: Path) -> None:
 
 def validate_listing(manifest: dict[str, Any], interface: dict[str, Any]) -> None:
     errors: list[str] = []
+    for label, fields, allowed in (
+        ("manifest", manifest, ALLOWED_MANIFEST_FIELDS),
+        ("interface", interface, ALLOWED_INTERFACE_FIELDS),
+        ('extensions["com.openai"]', manifest.get("extensions", {}).get("com.openai", {}), ALLOWED_OPENAI_EXTENSION_FIELDS),
+    ):
+        unsupported = sorted(set(fields) - allowed)
+        if unsupported:
+            errors.append(f"{label} has fields the OpenAI upload rejects: {', '.join(unsupported)}")
+
+    if interface.get("category") not in LISTING_CATEGORIES:
+        errors.append(f"interface.category must be one of: {', '.join(sorted(LISTING_CATEGORIES))}")
+    if len(str(manifest.get("description", ""))) > MAX_DESCRIPTION_LENGTH:
+        errors.append(f"description must be {MAX_DESCRIPTION_LENGTH} characters or fewer")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", str(manifest.get("version", ""))):
+        errors.append("version must be a semantic version such as 1.0.0")
     for field, limit in LISTING_TEXT_LIMITS.items():
         value = interface.get(field)
         if not isinstance(value, str) or not value.strip():
@@ -307,7 +378,7 @@ def validate_listing(manifest: dict[str, Any], interface: dict[str, Any]) -> Non
             errors.append(f"interface.defaultPrompt[{index}] must not contain @mentions")
 
     if errors:
-        raise ValueError("Listing metadata exceeds OpenAI submission limits:\n  " + "\n  ".join(errors))
+        raise ValueError("Manifest fails OpenAI plugin upload checks:\n  " + "\n  ".join(errors))
 
 
 def assert_packaged_file(staging_root: Path, raw_path: Any, label: str) -> None:

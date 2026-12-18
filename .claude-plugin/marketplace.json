@@ -12,7 +12,7 @@
       "name": "krea",
       "source": "./",
       "description": "Check your Krea balance, organize files, upload assets, and import Claude Motion MP4 exports into Krea.",
-      "version": "0.7.7"
+      "version": "0.7.8"
     }
   ]
 }

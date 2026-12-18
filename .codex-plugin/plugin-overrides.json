@@ -3,7 +3,6 @@
   "interface": {
     "brandColor": "#333333",
     "composerIcon": "./assets/composerIcon.png",
-    "logo": "./assets/logo.png",
-    "screenshots": []
+    "logo": "./assets/logo.png"
   }
 }

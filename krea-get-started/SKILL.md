@@ -1,5 +1,5 @@
 ---
-version: 0.7.7
+version: 0.7.8
 name: krea-get-started
 description: "Use right after the Krea plugin is installed or set up, or when a new user asks how to start, what Krea can make, or for their first image. Takes them to one finished generation and a clear next step. Not for users already mid-project; route those to krea-generate, krea-marketing, or krea-motion."
 license: MIT
