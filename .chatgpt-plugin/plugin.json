@@ -4,7 +4,11 @@
   },
   "description": "Create and edit AI images and video in ChatGPT with Krea: product photos, ad creative, text to image, image to video, upscaling, and background removal.",
   "interface": {
-    "capabilities": [],
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
     "category": "Creativity",
     "defaultPrompt": [
       "Create a studio product shot of a glass perfume bottle on wet black stone",

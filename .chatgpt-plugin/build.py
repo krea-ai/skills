@@ -30,7 +30,7 @@ PINNED_FIELDS = {
     "author": {"name": "Krea AI, Inc."},
 }
 PINNED_INTERFACE_FIELDS = {
-    "capabilities": [],
+    "capabilities": ["Interactive", "Read", "Write"],
     "category": "Creativity",
     "developerName": "Krea AI, Inc.",
     "websiteURL": "https://krea.ai/",
