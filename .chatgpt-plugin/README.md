@@ -11,7 +11,7 @@ npm run build:chatgpt-plugin
 The build writes `.chatgpt-plugin/dist/krea-chatgpt-plugin.zip`, laid out like the
 package the dashboard exports (`.codex-plugin/plugin.json` plus `skills/`), with
 the plugin's existing MCP server declared in `.mcp.json` and the Krea logo from
-`.codex-plugin/assets/` as the app icon. The MCP server is
+`assets/` (1024×1024, the dashboard maximum) as the app icon. The MCP server is
 `https://api.krea.ai/openai-mcp`, with OAuth through krea.ai. The dashboard rejects
 a package that omits that server, and the server's origin can't change.
 

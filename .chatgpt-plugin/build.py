@@ -2,6 +2,7 @@
 """Build and check the ChatGPT plugin directory ZIP for Krea."""
 
 import json
+import struct
 import re
 import shutil
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE.parent
 OUTPUT = SOURCE / "dist/krea-chatgpt-plugin.zip"
-ASSETS = ROOT / ".codex-plugin/assets"
+ASSETS = SOURCE / "assets"
 SKILLS = {"krea-generate", "krea-marketing", "krea-motion", "krea-get-started"}
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -56,6 +57,8 @@ MAX_DESCRIPTION_LENGTH = 1024
 MAX_KEYWORDS = 25
 MAX_DEFAULT_PROMPTS = 3
 MAX_DEFAULT_PROMPT_LENGTH = 128
+MAX_ICON_PIXELS = 1024
+MAX_ICON_BYTES = 1024 * 1024
 
 
 def validate_manifest(manifest: dict) -> list[str]:
@@ -126,6 +129,11 @@ def validate_zip(path: Path) -> None:
             icon = manifest.get("interface", {}).get(field)
             if not isinstance(icon, str) or icon.removeprefix("./") not in names:
                 errors.append(f"interface.{field} must point to a packaged image")
+                continue
+            data = archive.read(icon.removeprefix("./"))
+            width, height = struct.unpack(">II", data[16:24])
+            if not data.startswith(b"\x89PNG") or max(width, height) > MAX_ICON_PIXELS or len(data) > MAX_ICON_BYTES:
+                errors.append(f"interface.{field} must be a PNG of at most {MAX_ICON_PIXELS}x{MAX_ICON_PIXELS} pixels and 1 MiB")
         if missing := {f"skills/{name}/SKILL.md" for name in SKILLS} - names:
             errors.append(f"Missing skills: {sorted(missing)}")
         for name in sorted(names):
