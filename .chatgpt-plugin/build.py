@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Build and check the ChatGPT plugin directory ZIP for Krea."""
+
+import json
+import re
+import shutil
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+
+SOURCE = Path(__file__).resolve().parent
+ROOT = SOURCE.parent
+OUTPUT = SOURCE / "dist/krea-chatgpt-plugin.zip"
+SKILLS = {"krea-generate", "krea-marketing", "krea-motion", "krea-get-started"}
+
+sys.path.insert(0, str(ROOT / "scripts"))
+from plugin_package import ignore_skill_entries, write_zip
+
+
+# The directory listing is a skills-only package bound to the existing Krea
+# ChatGPT app, which owns the MCP connection. These fields come from the live
+# package (app-6a456b312b388191823141ebd1b0f461, 3.0.0) and must not change.
+PINNED_FIELDS = {
+    "name": "app-6a456b312b388191823141ebd1b0f461",
+    "skills": "./skills",
+    "author": {"name": "Krea AI, Inc."},
+}
+PINNED_INTERFACE_FIELDS = {
+    "capabilities": [],
+    "category": "Creativity",
+    "developerName": "Krea AI, Inc.",
+    "websiteURL": "https://krea.ai/",
+    "supportURL": "https://www.krea.ai/docs/user-guide/help-and-support/refunds-and-billing",
+    "privacyPolicyURL": "https://www.krea.ai/privacy-policy",
+    "termsOfServiceURL": "https://krea-ai.notion.site/",
+}
+ALLOWED_FIELDS = {"name", "version", "description", "author", "keywords", "skills", "interface", "extensions"}
+ALLOWED_INTERFACE_FIELDS = {
+    *PINNED_INTERFACE_FIELDS,
+    "displayName",
+    "shortDescription",
+    "longDescription",
+    "defaultPrompt",
+}
+ALLOWED_OPENAI_EXTENSION_FIELDS = {"onboardingSkill"}
+# https://developers.openai.com/plugins/deploy/submission#listing-metadata
+LISTING_TEXT_LIMITS = {"displayName": 30, "shortDescription": 30, "longDescription": 4000}
+MAX_DESCRIPTION_LENGTH = 1024
+MAX_KEYWORDS = 25
+MAX_DEFAULT_PROMPTS = 3
+MAX_DEFAULT_PROMPT_LENGTH = 128
+
+
+def validate_manifest(manifest: dict) -> list[str]:
+    errors: list[str] = []
+    interface = manifest.get("interface", {})
+    openai = manifest.get("extensions", {}).get("com.openai", {})
+
+    for label, fields, allowed in (
+        ("manifest", manifest, ALLOWED_FIELDS),
+        ("interface", interface, ALLOWED_INTERFACE_FIELDS),
+        ('extensions["com.openai"]', openai, ALLOWED_OPENAI_EXTENSION_FIELDS),
+    ):
+        if unsupported := sorted(set(fields) - allowed):
+            errors.append(f"{label} has fields outside the live package: {', '.join(unsupported)}")
+    for label, fields, pinned in (("", manifest, PINNED_FIELDS), ("interface.", interface, PINNED_INTERFACE_FIELDS)):
+        for field, expected in pinned.items():
+            if fields.get(field) != expected:
+                errors.append(f"{label}{field} must stay {json.dumps(expected)} to match the live package")
+
+    if not re.fullmatch(r"\d+\.\d+\.\d+", str(manifest.get("version", ""))):
+        errors.append("version must be a semantic version such as 3.0.1")
+    description = manifest.get("description")
+    if not isinstance(description, str) or not description.strip():
+        errors.append("description is required")
+    elif len(description) > MAX_DESCRIPTION_LENGTH:
+        errors.append(f"description is {len(description)} characters; the limit is {MAX_DESCRIPTION_LENGTH}")
+    for field, limit in LISTING_TEXT_LIMITS.items():
+        value = interface.get(field)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"interface.{field} is required")
+        elif len(value) > limit:
+            errors.append(f"interface.{field} is {len(value)} characters; the limit is {limit}")
+
+    keywords = manifest.get("keywords", [])
+    if len(keywords) > MAX_KEYWORDS:
+        errors.append(f"keywords has {len(keywords)} entries; the limit is {MAX_KEYWORDS}")
+    if len(set(keywords)) != len(keywords):
+        errors.append("keywords must be unique")
+
+    prompts = interface.get("defaultPrompt", [])
+    if len(prompts) > MAX_DEFAULT_PROMPTS:
+        errors.append(f"interface.defaultPrompt has {len(prompts)} prompts; the limit is {MAX_DEFAULT_PROMPTS}")
+    if len(set(prompts)) != len(prompts):
+        errors.append("interface.defaultPrompt entries must be unique")
+    for index, prompt in enumerate(prompts):
+        if len(prompt) > MAX_DEFAULT_PROMPT_LENGTH:
+            errors.append(
+                f"interface.defaultPrompt[{index}] is {len(prompt)} characters; the limit is {MAX_DEFAULT_PROMPT_LENGTH}"
+            )
+        if "@" in prompt:
+            errors.append(f"interface.defaultPrompt[{index}] must not contain @mentions")
+    return errors
+
+
+def validate_zip(path: Path) -> None:
+    with zipfile.ZipFile(path) as archive:
+        names = set(archive.namelist())
+        manifest = json.loads(archive.read(".codex-plugin/plugin.json"))
+        errors = validate_manifest(manifest)
+
+        onboarding_skill = manifest.get("extensions", {}).get("com.openai", {}).get("onboardingSkill")
+        if onboarding_skill is not None and onboarding_skill.removeprefix("./") not in names:
+            errors.append(f"onboardingSkill points to a file that is not packaged: {onboarding_skill}")
+        if missing := {f"skills/{name}/SKILL.md" for name in SKILLS} - names:
+            errors.append(f"Missing skills: {sorted(missing)}")
+        for name in sorted(names):
+            parts = Path(name).parts
+            if name != ".codex-plugin/plugin.json" and parts[0] != "skills":
+                errors.append(f"Unexpected file outside skills/: {name}")
+            elif parts[0] == "skills" and parts[1] not in SKILLS:
+                errors.append(f"Unexpected skill path: {name}")
+    if errors:
+        raise ValueError("ChatGPT plugin package fails checks:\n  " + "\n  ".join(errors))
+
+
+def main() -> None:
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUTPUT.parent) as tmp:
+        stage = Path(tmp) / "plugin"
+        (stage / ".codex-plugin").mkdir(parents=True)
+        shutil.copy2(SOURCE / "plugin.json", stage / ".codex-plugin/plugin.json")
+        for name in SKILLS:
+            shutil.copytree(ROOT / name, stage / "skills" / name, ignore=ignore_skill_entries)
+
+        archive = Path(tmp) / OUTPUT.name
+        write_zip(stage, archive)
+        validate_zip(archive)
+        archive.replace(OUTPUT)
+    print(f"Wrote {OUTPUT.relative_to(ROOT)} ({OUTPUT.stat().st_size} bytes)")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,7 @@ __pycache__/
 node_modules/
 clawhub/
 .codex-plugin/dist/
+.chatgpt-plugin/dist/
 .qoder-plugin/dist/
 
 # Internal research dumps (competitor recon, scratch). Never publish.

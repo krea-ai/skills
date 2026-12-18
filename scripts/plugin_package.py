@@ -12,6 +12,7 @@ SKIP_DIRS = {
     ".github",
     ".claude-plugin",
     ".codex-plugin",
+    ".chatgpt-plugin",
     ".cursor-plugin",
     ".qoder-plugin",
     ".cursor",

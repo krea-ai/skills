@@ -1,0 +1,58 @@
+{
+  "author": {
+    "name": "Krea AI, Inc."
+  },
+  "description": "Create and edit AI images and video in ChatGPT with Krea: product photos, ad creative, text to image, image to video, upscaling, and background removal.",
+  "interface": {
+    "capabilities": [],
+    "category": "Creativity",
+    "defaultPrompt": [
+      "Create a studio product shot of a glass perfume bottle on wet black stone",
+      "Turn this product photo into a short looping video for my product page",
+      "Make three ad images from my product photo: one square, one vertical, one marketplace card"
+    ],
+    "developerName": "Krea AI, Inc.",
+    "displayName": "Krea AI Image & Video",
+    "longDescription": "Describe what you need, or attach a product photo, sketch, or logo, and Krea makes it inside the chat: product shots, ad creative, images, short videos, and sharper upscales.\n\nWhat you can do\n- Product photos and packaging mockups from a sketch or an existing product shot.\n- Ad creative: static ads, UGC-style and video ads, campaign key visuals, ad storyboards, and marketplace image sets.\n- Animate a still: turn a product photo, render, or logo into a short loop or reveal video for a product page.\n- Images from a text prompt, and edits to images you attach.\n- Upscale images and video, and remove image backgrounds.\n- Keep a look consistent across a set with moodboards and saved styles.\n\nWho it is for: designers, marketers, ecommerce sellers, and creators who need images and video for products, ads, and social posts.\n\nHow it works: Krea picks a model suited to each request from the models it currently offers, shows you the result, and revises it from your feedback. Ask for one asset or a batch.\n\nRequires a Krea account.",
+    "privacyPolicyURL": "https://www.krea.ai/privacy-policy",
+    "shortDescription": "Create & edit images and video",
+    "supportURL": "https://www.krea.ai/docs/user-guide/help-and-support/refunds-and-billing",
+    "termsOfServiceURL": "https://krea-ai.notion.site/",
+    "websiteURL": "https://krea.ai/"
+  },
+  "keywords": [
+    "krea",
+    "ai image generator",
+    "ai video generator",
+    "image generation",
+    "video generation",
+    "text to image",
+    "image to video",
+    "text to video",
+    "photo to video",
+    "image to image",
+    "image upscaler",
+    "video upscaler",
+    "upscale",
+    "3d model",
+    "product photography",
+    "product photos",
+    "ugc ads",
+    "video ads",
+    "ad creative",
+    "mockup",
+    "packaging design",
+    "background removal",
+    "ai art generator",
+    "logo animation",
+    "image editing"
+  ],
+  "name": "app-6a456b312b388191823141ebd1b0f461",
+  "skills": "./skills",
+  "version": "3.0.1",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/krea-get-started/SKILL.md"
+    }
+  }
+}

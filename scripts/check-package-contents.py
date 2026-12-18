@@ -30,6 +30,8 @@ REQUIRED_FILES = {
     ".claude-plugin/marketplace.json",
     ".codex-plugin/.mcp.json",
     ".codex-plugin/plugin.json",
+    ".chatgpt-plugin/plugin.json",
+    ".chatgpt-plugin/build.py",
     ".cursor-plugin/plugin.json",
     ".qoder-plugin/plugin.json",
     ".qoder-plugin/.mcp.json",

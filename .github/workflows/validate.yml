@@ -26,7 +26,7 @@ jobs:
 
       - name: Validate plugin manifest JSON
         run: |
-          for f in .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .qoder-plugin/*.json .qoder-plugin/.mcp.json .mcp.json mcp.json; do
+          for f in .claude-plugin/*.json .codex-plugin/*.json .chatgpt-plugin/*.json .cursor-plugin/*.json .qoder-plugin/*.json .qoder-plugin/.mcp.json .mcp.json mcp.json; do
             jq -e . "$f" >/dev/null || { echo "::error::Invalid JSON: $f"; exit 1; }
             echo "OK $f"
           done
@@ -34,8 +34,11 @@ jobs:
       - name: Validate Cursor plugin
         run: npm run validate:cursor-plugin
 
-      - name: Build and validate Codex/ChatGPT plugin
+      - name: Build Codex plugin
         run: npm run build:codex-plugin
+
+      - name: Build and validate ChatGPT directory plugin
+        run: npm run build:chatgpt-plugin
 
       - name: Build and validate Qoder plugin
         run: npm run build:qoder-plugin
