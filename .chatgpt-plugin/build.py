@@ -13,6 +13,7 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE.parent
 OUTPUT = SOURCE / "dist/krea-chatgpt-plugin.zip"
+ASSETS = ROOT / ".codex-plugin/assets"
 SKILLS = {"krea-generate", "krea-marketing", "krea-motion", "krea-get-started"}
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -45,6 +46,8 @@ ALLOWED_INTERFACE_FIELDS = {
     "shortDescription",
     "longDescription",
     "defaultPrompt",
+    "composerIcon",
+    "logo",
 }
 ALLOWED_OPENAI_EXTENSION_FIELDS = {"onboardingSkill"}
 # https://developers.openai.com/plugins/deploy/submission#listing-metadata
@@ -119,11 +122,15 @@ def validate_zip(path: Path) -> None:
         onboarding_skill = manifest.get("extensions", {}).get("com.openai", {}).get("onboardingSkill")
         if onboarding_skill is not None and onboarding_skill.removeprefix("./") not in names:
             errors.append(f"onboardingSkill points to a file that is not packaged: {onboarding_skill}")
+        for field in ("composerIcon", "logo"):
+            icon = manifest.get("interface", {}).get(field)
+            if not isinstance(icon, str) or icon.removeprefix("./") not in names:
+                errors.append(f"interface.{field} must point to a packaged image")
         if missing := {f"skills/{name}/SKILL.md" for name in SKILLS} - names:
             errors.append(f"Missing skills: {sorted(missing)}")
         for name in sorted(names):
             parts = Path(name).parts
-            if name not in {".codex-plugin/plugin.json", ".mcp.json"} and parts[0] != "skills":
+            if name not in {".codex-plugin/plugin.json", ".mcp.json"} and parts[0] not in {"skills", "assets"}:
                 errors.append(f"Unexpected file outside skills/: {name}")
             elif parts[0] == "skills" and parts[1] not in SKILLS:
                 errors.append(f"Unexpected skill path: {name}")
@@ -138,6 +145,7 @@ def main() -> None:
         (stage / ".codex-plugin").mkdir(parents=True)
         shutil.copy2(SOURCE / "plugin.json", stage / ".codex-plugin/plugin.json")
         shutil.copy2(SOURCE / ".mcp.json", stage / ".mcp.json")
+        shutil.copytree(ASSETS, stage / "assets")
         for name in SKILLS:
             shutil.copytree(ROOT / name, stage / "skills" / name, ignore=ignore_skill_entries)
 
