@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "krea": {
+      "type": "streamable-http",
+      "url": "https://api.krea.ai/openai-mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://www.krea.ai/auth/v1/oauth/authorize",
+            "tokenUrl": "https://www.krea.ai/auth/v1/oauth/token",
+            "registrationUrl": "https://www.krea.ai/auth/v1/oauth/clients/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

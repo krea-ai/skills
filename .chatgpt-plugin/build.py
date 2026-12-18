@@ -19,12 +19,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from plugin_package import ignore_skill_entries, write_zip
 
 
-# The directory listing is a skills-only package bound to the existing Krea
-# ChatGPT app, which owns the MCP connection. These fields come from the live
-# package (app-6a456b312b388191823141ebd1b0f461, 3.0.0) and must not change.
+# These fields come from the live package (app-6a456b312b388191823141ebd1b0f461,
+# 3.0.0) and must not change. The dashboard rejects a package that omits the
+# plugin's existing MCP server, and the server's origin can't change.
 PINNED_FIELDS = {
     "name": "app-6a456b312b388191823141ebd1b0f461",
     "skills": "./skills",
+    "mcpServers": "./.mcp.json",
     "author": {"name": "Krea AI, Inc."},
 }
 PINNED_INTERFACE_FIELDS = {
@@ -36,7 +37,8 @@ PINNED_INTERFACE_FIELDS = {
     "privacyPolicyURL": "https://www.krea.ai/privacy-policy",
     "termsOfServiceURL": "https://krea-ai.notion.site/",
 }
-ALLOWED_FIELDS = {"name", "version", "description", "author", "keywords", "skills", "interface", "extensions"}
+MCP_URL = "https://api.krea.ai/openai-mcp"
+ALLOWED_FIELDS = {*PINNED_FIELDS, "version", "description", "keywords", "interface", "extensions"}
 ALLOWED_INTERFACE_FIELDS = {
     *PINNED_INTERFACE_FIELDS,
     "displayName",
@@ -71,7 +73,7 @@ def validate_manifest(manifest: dict) -> list[str]:
                 errors.append(f"{label}{field} must stay {json.dumps(expected)} to match the live package")
 
     if not re.fullmatch(r"\d+\.\d+\.\d+", str(manifest.get("version", ""))):
-        errors.append("version must be a semantic version such as 3.0.1")
+        errors.append("version must be a semantic version such as 3.0.2")
     description = manifest.get("description")
     if not isinstance(description, str) or not description.strip():
         errors.append("description is required")
@@ -110,6 +112,9 @@ def validate_zip(path: Path) -> None:
         names = set(archive.namelist())
         manifest = json.loads(archive.read(".codex-plugin/plugin.json"))
         errors = validate_manifest(manifest)
+        servers = json.loads(archive.read(".mcp.json")).get("mcpServers", {})
+        if [server.get("url") for server in servers.values()] != [MCP_URL]:
+            errors.append(f".mcp.json must declare exactly one server at {MCP_URL}")
 
         onboarding_skill = manifest.get("extensions", {}).get("com.openai", {}).get("onboardingSkill")
         if onboarding_skill is not None and onboarding_skill.removeprefix("./") not in names:
@@ -118,7 +123,7 @@ def validate_zip(path: Path) -> None:
             errors.append(f"Missing skills: {sorted(missing)}")
         for name in sorted(names):
             parts = Path(name).parts
-            if name != ".codex-plugin/plugin.json" and parts[0] != "skills":
+            if name not in {".codex-plugin/plugin.json", ".mcp.json"} and parts[0] != "skills":
                 errors.append(f"Unexpected file outside skills/: {name}")
             elif parts[0] == "skills" and parts[1] not in SKILLS:
                 errors.append(f"Unexpected skill path: {name}")
@@ -132,6 +137,7 @@ def main() -> None:
         stage = Path(tmp) / "plugin"
         (stage / ".codex-plugin").mkdir(parents=True)
         shutil.copy2(SOURCE / "plugin.json", stage / ".codex-plugin/plugin.json")
+        shutil.copy2(SOURCE / ".mcp.json", stage / ".mcp.json")
         for name in SKILLS:
             shutil.copytree(ROOT / name, stage / "skills" / name, ignore=ignore_skill_entries)
 

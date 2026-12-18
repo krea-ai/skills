@@ -49,7 +49,8 @@
   ],
   "name": "app-6a456b312b388191823141ebd1b0f461",
   "skills": "./skills",
-  "version": "3.0.1",
+  "mcpServers": "./.mcp.json",
+  "version": "3.0.2",
   "extensions": {
     "com.openai": {
       "onboardingSkill": "./skills/krea-get-started/SKILL.md"

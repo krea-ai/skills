@@ -31,6 +31,7 @@ REQUIRED_FILES = {
     ".codex-plugin/.mcp.json",
     ".codex-plugin/plugin.json",
     ".chatgpt-plugin/plugin.json",
+    ".chatgpt-plugin/.mcp.json",
     ".chatgpt-plugin/build.py",
     ".cursor-plugin/plugin.json",
     ".qoder-plugin/plugin.json",
