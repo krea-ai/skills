@@ -36,7 +36,7 @@ PINNED_INTERFACE_FIELDS = {
     "websiteURL": "https://krea.ai/",
     "supportURL": "https://www.krea.ai/docs/user-guide/help-and-support/refunds-and-billing",
     "privacyPolicyURL": "https://www.krea.ai/privacy-policy",
-    "termsOfServiceURL": "https://krea-ai.notion.site/",
+    "termsOfServiceURL": "https://www.krea.ai/terms",
 }
 MCP_URL = "https://api.krea.ai/openai-mcp"
 ALLOWED_FIELDS = {*PINNED_FIELDS, "version", "description", "keywords", "interface", "extensions"}
