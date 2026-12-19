@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.7.8
 
+- Added `.chatgpt-plugin/`, the package for the OpenAI plugin directory listing, built with `npm run build:chatgpt-plugin`. It keeps the live package's technical fields: the `app-6a456b312b388191823141ebd1b0f461` app binding, the existing `https://api.krea.ai/openai-mcp` server with OAuth, `./skills`, author and developer name, category, and the website, support, privacy, and terms URLs. The build fails if any of them change. The package version is 3.0.2.
+- Rewrote the directory listing for search: the subtitle `Make images, video & 3D models`, a longer description that leads with product and ad creative and notes that a Krea account is required, 25 keywords, and three starter prompts (one needs no upload). Dropped claims for features with high failure rates, such as video character swap and 3D export.
+- Added the `krea-get-started` onboarding skill and set it as the listing's `extensions.com.openai.onboardingSkill`. It confirms the Krea connection, asks one question, makes a single image, and offers one next step.
+- Removed `interface.screenshots` from the Codex plugin overrides.
+- Bumped all synchronized versions, plus `faceless-video`'s frontmatter, to `0.7.8`.
 - Added a Qoder plugin ZIP with the three Cursor generation skills, Krea's unrestricted OAuth MCP endpoint, automated packaging checks, and a self-test report template.
 
 ## 0.7.7

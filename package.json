@@ -1,6 +1,6 @@
 {
   "name": "krea-skills",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "description": "Krea.ai agent skills for generation, marketing creative, product motion, and packaging design workflows.",
   "keywords": [
     "agent-skill",
@@ -26,6 +26,7 @@
   },
   "scripts": {
     "build:codex-plugin": "python3 .codex-plugin/build.py",
+    "build:chatgpt-plugin": "python3 .chatgpt-plugin/build.py",
     "build:qoder-plugin": "python3 .qoder-plugin/build.py",
     "validate:cursor-plugin": "node scripts/validate-cursor-plugin.mjs",
     "validate:claude-plugin": "node scripts/validate-claude-plugin.mjs"
@@ -34,10 +35,12 @@
     "krea-generate/",
     "krea-marketing/",
     "krea-motion/",
+    "krea-get-started/",
     "evals/",
     "scripts/",
     ".claude-plugin/",
     ".codex-plugin/",
+    ".chatgpt-plugin/",
     ".cursor-plugin/",
     ".qoder-plugin/",
     "!**/*-plugin/dist/**",

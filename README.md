@@ -1,7 +1,7 @@
 # Krea AI Skills
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-0.7.7-green.svg)](VERSION)
+[![version](https://img.shields.io/badge/version-0.7.8-green.svg)](VERSION)
 [![skills](https://img.shields.io/badge/skills-3-purple.svg)](#install-the-skills)
 [![discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.com/invite/krea-1002244500581798028)
 
@@ -37,6 +37,7 @@ This repository has provider-specific packages:
 
 - Cursor reads `.cursor-plugin/plugin.json`, whose explicit `skills` paths point at the existing top-level skill directories, and discovers the Krea server from `mcp.json`.
 - Codex is packaged from `.codex-plugin/plugin.json` and `.codex-plugin/.mcp.json` with `npm run build:codex-plugin`.
+- The OpenAI plugin directory listing (ChatGPT and Codex) is packaged from `.chatgpt-plugin/plugin.json` with `npm run build:chatgpt-plugin`. It keeps the live package's app binding and declares its existing MCP server, `https://api.krea.ai/openai-mcp`, in `.chatgpt-plugin/.mcp.json`. The manifest holds the listing copy (display name, subtitle, description, keywords, starter prompts) and points `extensions.com.openai.onboardingSkill` at `krea-get-started`, which takes a new install to its first generation. The build fails if the app binding, URLs, or other technical fields differ from the live package, or if listing text exceeds OpenAI's submission limits. Listing changes reach the directory only after the rebuilt ZIP is uploaded and approved in the OpenAI Plugins dashboard.
 - Qoder packages the same three skills as Cursor with `.qoder-plugin/plugin.json` and `.qoder-plugin/.mcp.json`.
 - Claude reads `.claude-plugin/plugin.json` and root `.mcp.json`, which points at `https://api.krea.ai/claude-mcp` with the same OAuth resource. Neither the plugin nor its marketplace entry loads generation skills. Codex, Cursor, and Qoder keep `https://api.krea.ai/mcp` in their own configurations.
 
