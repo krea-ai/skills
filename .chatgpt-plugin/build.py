@@ -79,7 +79,7 @@ def validate_manifest(manifest: dict) -> list[str]:
                 errors.append(f"{label}{field} must stay {json.dumps(expected)} to match the live package")
 
     if not re.fullmatch(r"\d+\.\d+\.\d+", str(manifest.get("version", ""))):
-        errors.append("version must be a semantic version such as 3.0.1")
+        errors.append("version must be a semantic version such as 3.0.2")
     description = manifest.get("description")
     if not isinstance(description, str) or not description.strip():
         errors.append("description is required")
