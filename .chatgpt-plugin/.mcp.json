@@ -23,7 +23,7 @@
             "oidcEnabled": false,
             "oidcScopesSupported": ["email", "openid", "phone", "profile"],
             "oidcConfigurationUrl": "https://www.krea.ai/.well-known/openid-configuration",
-            "oidcUserinfoEndpoint": "https://www.krea.ai/auth/v1/oauth/userinfo"
+            "oidcUserinfoEndpoint": "/oauth/userinfo"
           }
         }
       }
