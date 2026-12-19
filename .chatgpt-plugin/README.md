@@ -15,8 +15,8 @@ the plugin's existing MCP server declared in `.mcp.json` and the Krea logo from
 `https://api.krea.ai/openai-mcp`, with OAuth through krea.ai. The dashboard rejects
 a package that omits that server, and the server's origin can't change.
 
-The build fails if the plugin name (`app-6a456b312b388191823141ebd1b0f461`), skills
-path, MCP declaration, author, developer name, category, capabilities, or website,
+The build fails if the plugin name (`app-6a456b312b388191823141ebd1b0f461`), display
+name (`Krea`), skills path, MCP declaration, author, developer name, category, capabilities, or website,
 support, privacy, and terms URLs differ from the live package, or if listing text
 exceeds OpenAI's submission limits.
 

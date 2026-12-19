@@ -33,6 +33,7 @@ PINNED_FIELDS = {
 PINNED_INTERFACE_FIELDS = {
     "capabilities": ["Interactive", "Read", "Write"],
     "category": "Creativity",
+    "displayName": "Krea",
     "developerName": "Krea AI, Inc.",
     "websiteURL": "https://krea.ai/",
     "supportURL": "https://www.krea.ai/docs/user-guide/help-and-support/refunds-and-billing",
@@ -43,7 +44,6 @@ MCP_URL = "https://api.krea.ai/openai-mcp"
 ALLOWED_FIELDS = {*PINNED_FIELDS, "version", "description", "keywords", "interface", "extensions"}
 ALLOWED_INTERFACE_FIELDS = {
     *PINNED_INTERFACE_FIELDS,
-    "displayName",
     "shortDescription",
     "longDescription",
     "defaultPrompt",

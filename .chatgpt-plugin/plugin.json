@@ -16,7 +16,7 @@
       "Make three ad images from my product photo: one square, one vertical, one marketplace card"
     ],
     "developerName": "Krea AI, Inc.",
-    "displayName": "Krea AI Image & Video",
+    "displayName": "Krea",
     "longDescription": "Describe what you need, or attach a product photo, sketch, or logo, and Krea makes it inside the chat: product shots, ad creative, images, short videos, and sharper upscales.\n\nWhat you can do\n- Product photos and packaging mockups from a sketch or an existing product shot.\n- Ad creative: static ads, UGC-style and video ads, campaign key visuals, ad storyboards, and marketplace image sets.\n- Animate a still: turn a product photo, render, or logo into a short loop or reveal video for a product page.\n- Images from a text prompt, and edits to images you attach.\n- Upscale images and video, and remove image backgrounds.\n- Keep a look consistent across a set with moodboards and saved styles.\n\nWho it is for: designers, marketers, ecommerce sellers, and creators who need images and video for products, ads, and social posts.\n\nHow it works: Krea picks a model suited to each request from the models it currently offers, shows you the result, and revises it from your feedback. Ask for one asset or a batch.\n\nRequires a Krea account.",
     "privacyPolicyURL": "https://www.krea.ai/privacy-policy",
     "shortDescription": "Make images, video & 3D models",
